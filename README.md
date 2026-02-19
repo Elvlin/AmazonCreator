@@ -6,7 +6,6 @@ Windows desktop app for formatting manuscript chapters for Amazon KDP, building 
 
 - `src/` application source code
 - `tests/` unit tests
-- `docs/` project documentation
 - `tools/` helper scripts/utilities
 - `KDPVolumeFormatter.sln` solution file
 
@@ -76,3 +75,4 @@ publish_backup_*/
 *.suo
 .vs/
 ```
+
