@@ -1,6 +1,7 @@
 ﻿# KDP Volume Formatter
 
-Windows desktop app for formatting manuscript chapters for Amazon KDP, building volumes, generating cover/interior prompts, and exporting EPUB/PDF.
+Windows desktop app for formatting manuscript chapters for Amazon KDP, building volumes, generating cover/interior image using prompts, and exporting EPUB/PDF.
+You can edit things manually, all use Ai model to auto format things than polish it afterward.
 
 ## Repository Contents
 
@@ -75,4 +76,5 @@ publish_backup_*/
 *.suo
 .vs/
 ```
+
 
