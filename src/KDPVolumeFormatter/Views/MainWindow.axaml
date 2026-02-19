@@ -1,0 +1,540 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:conv="clr-namespace:Avalonia.Data.Converters;assembly=Avalonia.Base"
+        x:Class="KDPVolumeFormatter.Views.MainWindow"
+        Title="{Binding WindowTitle}"
+        Width="1200" Height="800"
+        MinWidth="800" MinHeight="600">
+  <Grid RowDefinitions="Auto,Auto,*,Auto,Auto">
+    <Menu Grid.Row="0">
+      <MenuItem Header="File">
+        <MenuItem Header="New" Command="{Binding NewCommand}" />
+        <MenuItem Header="Open..." Command="{Binding OpenCommand}" />
+        <MenuItem Header="Save As..." Command="{Binding SaveAsCommand}" />
+        <Separator />
+        <MenuItem Header="Import TXT/RTF/Word..." Command="{Binding ImportChaptersCommand}" />
+        <MenuItem Header="Undo" Command="{Binding UndoCommand}" InputGesture="Ctrl+Z" />
+        <Separator />
+        <MenuItem Header="Recent Projects..." Command="{Binding OpenRecentListCommand}" />
+        <Separator />
+        <MenuItem Header="Exit" Command="{Binding ExitCommand}" />
+      </MenuItem>
+      <MenuItem Header="Settings">
+        <MenuItem Header="API" Command="{Binding SettingsApiCommand}" />
+        <MenuItem Header="Format settings" Command="{Binding SettingsFormatCommand}" />
+        <MenuItem Header="Shortcuts" Command="{Binding SettingsShortcutsCommand}" />
+      </MenuItem>
+      <MenuItem Header="Templates" Command="{Binding OpenTemplatesCommand}" />
+      <MenuItem Header="Help">
+        <MenuItem Header="Documentation / Tutorial…" Command="{Binding UserGuideCommand}" />
+        <Separator />
+        <MenuItem Header="About KDP Volume Formatter…" Command="{Binding AboutCommand}" />
+        <MenuItem Header="Support / Contact…" Command="{Binding SupportCommand}" />
+        <MenuItem Header="Report a bug…" Command="{Binding ReportBugCommand}" />
+        <MenuItem Header="Check for updates…" Command="{Binding CheckForUpdatesCommand}" />
+      </MenuItem>
+    </Menu>
+
+    <Border Grid.Row="1" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}" Padding="12,8">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+          <TextBlock Text="Project:" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding ProjectName}" VerticalAlignment="Center" FontWeight="SemiBold" />
+          <TextBlock Text="Autosaved" VerticalAlignment="Center" Foreground="Gray" IsVisible="{Binding Autosaved}" />
+          <TextBlock Text="{Binding JobsDisplayText}" VerticalAlignment="Center" IsVisible="{Binding ShowJobs}" />
+        </StackPanel>
+        <Button Grid.Column="1" Content="Export" Command="{Binding ExportCommand}" IsEnabled="{Binding CanExport}" />
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="2" ColumnDefinitions="200,*">
+      <Border Grid.Column="0" Grid.ColumnSpan="2" IsVisible="{Binding IsWelcomeState}" Background="{DynamicResource SystemControlBackgroundChromeWhiteBrush}" Padding="48">
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="24" MaxWidth="400">
+          <TextBlock Text="Welcome to KDP Volume Formatter" FontWeight="Bold" FontSize="18" HorizontalAlignment="Center" />
+          <TextBlock Text="Create a new project with your book details, or open a recent project to continue." Foreground="Gray" TextWrapping="Wrap" TextAlignment="Center" />
+          <Button Content="Create new project" Command="{Binding CreateNewProjectCommand}" HorizontalAlignment="Center" />
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="12">
+            <Button Content="Open latest" Command="{Binding OpenLatestCommand}" />
+            <Button Content="Open..." Command="{Binding OpenCommand}" />
+          </StackPanel>
+          <TextBlock Text="After creating a project, import your files (many TXT/RTF or one doc), then use Reformat, Volumes, and Export." Foreground="Gray" TextWrapping="Wrap" FontSize="12" TextAlignment="Center" />
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="0" IsVisible="{Binding IsMainContentVisible}" BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}" BorderThickness="0,0,1,0" Padding="8">
+        <ListBox ItemsSource="{Binding TabNames}" SelectedIndex="{Binding SelectedTabIndex}" Background="Transparent" BorderThickness="0">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <TextBlock Text="{Binding}" Padding="8,6" VerticalAlignment="Center" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Border>
+
+      <Grid Grid.Column="1" Margin="16" IsVisible="{Binding IsMainContentVisible}" ColumnDefinitions="*,*" RowDefinitions="*">
+          <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="16" Margin="0,0,16,0">
+            <StackPanel IsVisible="{Binding IsTab0Visible}" Spacing="16">
+              <Border Padding="16" Background="{DynamicResource SystemControlBackgroundChromeWhiteBrush}" CornerRadius="4" BoxShadow="0 1 4 0 #20000000">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="Import" FontWeight="Bold" />
+                  <Button Content="Import chapters" Command="{Binding ImportChaptersCommand}" />
+                  <TextBlock Text="TXT, RTF, or Word (.docx). Multi-select." Foreground="Gray" FontSize="12" TextWrapping="Wrap" />
+                  <Button Content="Import settings" Command="{Binding OpenImportSettingsCommand}" />
+                </StackPanel>
+              </Border>
+              <Border Padding="16" Background="{DynamicResource SystemControlBackgroundChromeWhiteBrush}" CornerRadius="4" BoxShadow="0 1 4 0 #20000000">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="Recent projects" FontWeight="Bold" />
+                  <ItemsControl ItemsSource="{Binding RecentPaths}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,4">
+                          <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" MaxWidth="220" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Text="Use File &gt; Recent Projects... to open one." Foreground="Gray" FontSize="12" />
+                </StackPanel>
+              </Border>
+            </StackPanel>
+
+            <Grid IsVisible="{Binding IsTab1Visible}" RowDefinitions="Auto,*">
+              <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
+                <Button Content="Import chapters" Command="{Binding ImportChaptersCommand}" />
+                <Button Content="Reformat for KDP" Command="{Binding ReformatForKdpCommand}" />
+                <Button Content="Detection rules" Command="{Binding OpenDetectionRulesCommand}" />
+                <Button Content="Delete chapter" Command="{Binding DeleteChapterCommand}" />
+              </StackPanel>
+              <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="8">
+                  <ListBox ItemsSource="{Binding Chapters}" SelectedItem="{Binding SelectedChapter}" MinHeight="200">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                          <TextBlock Text="{Binding WordCount, StringFormat='{}{0} words'}" Foreground="Gray" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                  <TextBlock Text="{Binding ChaptersSummaryText}" Foreground="Gray" />
+                </StackPanel>
+              </ScrollViewer>
+            </Grid>
+
+            <StackPanel IsVisible="{Binding IsTab2Visible}" Spacing="16">
+              <Border Padding="16" Background="{DynamicResource SystemControlBackgroundChromeWhiteBrush}" CornerRadius="4" BoxShadow="0 1 4 0 #20000000">
+                <StackPanel Spacing="12">
+                  <TextBlock Text="Volumes" FontWeight="Bold" />
+                  <TextBlock Text="A volume = one book for KDP. Click Create volumes to group your chapters into books. It reads all chapters and builds volumes below." Foreground="Gray" TextWrapping="Wrap" FontSize="12" />
+                  <CheckBox Content="One volume (all chapters in one book)" IsChecked="{Binding SingleVolumeMode}" />
+                  <TextBlock Text="Or set max words per volume (e.g. 80000) to split into multiple books. Leave 0 = one book with all chapters:" />
+                  <TextBox Text="{Binding MaxWordsPerVolumeText}" Watermark="e.g. 80000" Width="120" Height="36" />
+                  <Button Content="Create volumes" Command="{Binding GenerateVolumePlanCommand}" />
+                </StackPanel>
+              </Border>
+              <TextBlock Text="Volumes (click one to edit name):" FontWeight="SemiBold" />
+              <ListBox ItemsSource="{Binding Volumes}" SelectedItem="{Binding SelectedVolume}" MinHeight="200" IsTextSearchEnabled="False">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <Border Padding="12" Margin="0,0,0,8" BorderBrush="Gray" BorderThickness="1" CornerRadius="2">
+                      <StackPanel Spacing="4">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding ChapterIds.Count, StringFormat='{}{0} chapters'}" />
+                        <TextBlock Text="{Binding WordCount, StringFormat='{}{0} words'}" />
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </StackPanel>
+
+            <StackPanel IsVisible="{Binding IsTab3Visible}" Spacing="16">
+              <Border Padding="16" Background="{DynamicResource SystemControlBackgroundChromeWhiteBrush}" CornerRadius="4" BoxShadow="0 1 4 0 #20000000">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="Format" FontWeight="Bold" />
+                  <TextBlock Text="Print trim size (PDF):" FontWeight="SemiBold" />
+                  <ComboBox SelectedIndex="{Binding TrimSizeIndex}" Width="220">
+                    <ComboBoxItem Content="6 x 9 in" />
+                    <ComboBoxItem Content="5.5 x 8.5 in" />
+                    <ComboBoxItem Content="5 x 8 in" />
+                    <ComboBoxItem Content="Letter (8.5 x 11 in)" />
+                  </ComboBox>
+                  <TextBlock Text="Font, size, indent, scene breaks: File → Settings → Format settings." Foreground="Gray" TextWrapping="Wrap" FontSize="12" />
+                </StackPanel>
+              </Border>
+            </StackPanel>
+
+            <StackPanel IsVisible="{Binding IsTab4Visible}" Spacing="16">
+              <Border Padding="16" Background="{DynamicResource SystemControlBackgroundChromeWhiteBrush}" CornerRadius="4" BoxShadow="0 1 4 0 #20000000">
+                <StackPanel Spacing="12">
+                  <TextBlock Text="Cover" FontWeight="Bold" />
+                  <TextBlock Text="For volume:" IsVisible="{Binding IsVolumesNotEmpty}" />
+                  <ComboBox ItemsSource="{Binding Volumes}" SelectedItem="{Binding CoverVolume}" HorizontalAlignment="Stretch" IsVisible="{Binding IsVolumesNotEmpty}">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate>
+                        <TextBlock Text="{Binding Name}" />
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                  <ComboBox SelectedIndex="{Binding CoverTargetIndex}" HorizontalAlignment="Stretch">
+                    <ComboBoxItem Content="Ebook cover" />
+                    <ComboBoxItem Content="Paperback wrap" />
+                    <ComboBoxItem Content="Hardcover wrap" />
+                  </ComboBox>
+                  <Button Content="Upload artwork" Command="{Binding UploadCoverCommand}" />
+                  <Button Content="Generate artwork (AI)" Command="{Binding GenerateCoverCommand}" />
+                  <TextBlock Text="Interior art chapter:" FontWeight="SemiBold" Margin="0,8,0,0" />
+                  <ComboBox ItemsSource="{Binding InteriorArtChapterOptions}" SelectedItem="{Binding InteriorArtChapter}" HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate>
+                        <TextBlock Text="{Binding Title}" />
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                  <Button Content="Generate interior art (AI)" Command="{Binding GenerateInteriorArtCommand}" />
+                </StackPanel>
+              </Border>
+            </StackPanel>
+
+            <StackPanel IsVisible="{Binding IsTab5Visible}" Spacing="16">
+              <Border Padding="16" Background="{DynamicResource SystemControlBackgroundChromeWhiteBrush}" CornerRadius="4" BoxShadow="0 1 4 0 #20000000">
+                <StackPanel Spacing="12">
+                  <TextBlock Text="Export targets" FontWeight="Bold" />
+                  <TextBlock Text="{Binding ExportReadyHint}" Foreground="Gray" TextWrapping="Wrap" FontSize="12" />
+                  <CheckBox Content="EPUB (ebook)" IsChecked="{Binding ExportEpub}" />
+                  <CheckBox Content="Print PDF (interior for print book)" IsChecked="{Binding ExportPrintPdf}" />
+                  <CheckBox Content="Cover JPG" IsChecked="{Binding ExportCoverJpg}" />
+                  <CheckBox Content="Cover PDF (print wrap)" IsChecked="{Binding ExportCoverPdf}" />
+                  <CheckBox Content="Print DOCX" IsChecked="{Binding ExportPrintDocx}" />
+                  <TextBlock Text="Output folder:" />
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBox Text="{Binding ExportOutputFolder}" Watermark="Choose folder..." Width="220" Height="36" />
+                    <Button Content="Browse..." Command="{Binding BrowseExportFolderCommand}" />
+                  </StackPanel>
+                  <Button Content="Check before upload (Preflight)" Command="{Binding RunPreflightCommand}" />
+                  <Button Content="Export" Command="{Binding ExportCommand}" />
+                </StackPanel>
+              </Border>
+            </StackPanel>
+
+            <StackPanel IsVisible="{Binding IsTab6Visible}" Spacing="16">
+              <Border Padding="16" Background="{DynamicResource SystemControlBackgroundChromeWhiteBrush}" CornerRadius="4" BoxShadow="0 1 4 0 #20000000">
+                <StackPanel Spacing="12">
+                  <TextBlock Text="Issues" FontWeight="Bold" />
+                  <TextBlock Text="Click an issue to inspect and fix it on the right, without leaving this tab." Foreground="Gray" TextWrapping="Wrap" FontSize="12" />
+                  <ListBox ItemsSource="{Binding VisibleIssues}" SelectedItem="{Binding SelectedIssue}" MinHeight="320">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate>
+                        <Border Padding="8" Margin="0,0,0,4" BorderBrush="Gray" BorderThickness="1" CornerRadius="2">
+                          <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Grid.Column="0" Spacing="4">
+                              <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
+                              <TextBlock Text="{Binding Severity}" FontSize="12" Foreground="Gray" />
+                            </StackPanel>
+                            <Button Grid.Column="1"
+                                    Content="Ignore"
+                                    Margin="8,0,0,0"
+                                    VerticalAlignment="Top"
+                                    Command="{Binding DataContext.IgnoreIssueCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    CommandParameter="{Binding}" />
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </StackPanel>
+          </ScrollViewer>
+
+          <Grid Grid.Column="1" RowDefinitions="*">
+            <Grid RowDefinitions="*">
+            <Border IsVisible="{Binding IsTab0Visible}" VerticalAlignment="Stretch">
+              <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="16">
+            <Border Padding="16" Background="{DynamicResource SystemControlBackgroundChromeWhiteBrush}" CornerRadius="4" BoxShadow="0 1 4 0 #20000000">
+              <StackPanel Spacing="12">
+                <TextBlock Text="Book details" FontWeight="Bold" />
+                <TextBlock Text="Book title" />
+                <TextBox Text="{Binding Title}" Watermark="Book title" Height="36" />
+                <TextBlock Text="Author display name" />
+                <TextBox Text="{Binding Author}" Watermark="Author display name" Height="36" />
+                <Button Content="&gt; More details" Command="{Binding ToggleMoreDetailsCommand}" />
+                <StackPanel IsVisible="{Binding IsMoreDetailsExpanded}" Spacing="8">
+                  <TextBox Text="{Binding Subtitle}" Watermark="Subtitle" Height="36" />
+                  <TextBox Text="{Binding SeriesName}" Watermark="Series name" Height="36" />
+                  <TextBox Text="{Binding Language}" Watermark="Language" Height="36" />
+                  <TextBox Text="{Binding GenrePreset}" Watermark="Genre keywords" Height="36" />
+                  <TextBlock Text="Copyright year / holder (for front matter)" FontWeight="SemiBold" Margin="0,4,0,0" />
+                  <TextBox Text="{Binding CopyrightYear}" Watermark="e.g. 2026" Height="36" />
+                  <TextBox Text="{Binding CopyrightHolder}" Watermark="Copyright holder name" Height="36" />
+                  <TextBlock Text="Dedication (optional)" FontWeight="SemiBold" Margin="0,4,0,0" />
+                  <TextBox Text="{Binding Dedication}" Watermark="Dedication text" AcceptsReturn="True" MinHeight="60" />
+                  <TextBlock Text="Author note / Also by (back matter)" FontWeight="SemiBold" Margin="0,4,0,0" />
+                  <TextBox Text="{Binding AuthorNote}" Watermark="About the author" AcceptsReturn="True" MinHeight="60" />
+                  <TextBox Text="{Binding AlsoBy}" Watermark="Also by this author" Height="36" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+                  <Button Content="Open project" Command="{Binding OpenCommand}" />
+                  <Button Content="New project" Command="{Binding NewCommand}" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+            <Border Padding="16" Margin="0,0,0,16" Background="{DynamicResource SystemControlBackgroundChromeWhiteBrush}" CornerRadius="4" BoxShadow="0 1 4 0 #20000000">
+              <StackPanel Spacing="8">
+                <TextBlock Text="Metadata preview" FontWeight="Bold" />
+                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding Author}" />
+                <TextBlock Text="{Binding SeriesName}" Foreground="Gray" IsVisible="{Binding HasSeriesName}" />
+                <TextBlock Text="Cover lettering preview (text only)" Foreground="Gray" FontSize="12" Margin="0,8,0,0" />
+              </StackPanel>
+            </Border>
+                </StackPanel>
+              </ScrollViewer>
+            </Border>
+
+            <Border IsVisible="{Binding IsTab1Visible}" VerticalAlignment="Stretch" Padding="16" Background="{DynamicResource SystemControlBackgroundChromeWhiteBrush}" CornerRadius="4" BoxShadow="0 1 4 0 #20000000">
+              <Grid RowDefinitions="Auto,*">
+                <StackPanel Grid.Row="0" Spacing="12">
+                  <TextBlock Text="{Binding SelectedChapter.Title, StringFormat='Chapter: {0}'}" FontWeight="Bold" />
+                  <TextBlock Text="Reformat for KDP cleans the manuscript (scene breaks, line joins, etc.). CHECK the tab below to see the result. First-line indent and layout are applied when you Export (Settings → Format)." Foreground="Gray" TextWrapping="Wrap" FontSize="12" />
+                  <Border Padding="8,6" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}" CornerRadius="4">
+                    <StackPanel Orientation="Horizontal" Spacing="16">
+                      <TextBlock Text="Font size:" VerticalAlignment="Center" />
+                      <ComboBox ItemsSource="{Binding ChapterEditorFontSizes}" SelectedItem="{Binding ChapterEditorFontSizeSelected}" Width="64" VerticalAlignment="Center">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate>
+                            <TextBlock Text="{Binding}" />
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                      <TextBlock Text="Font:" VerticalAlignment="Center" Margin="8,0,0,0" />
+                      <ComboBox ItemsSource="{Binding ChapterEditorFontFamilies}" SelectedItem="{Binding ChapterEditorFontFamily}" Width="140" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+                <TabControl Grid.Row="1" SelectedIndex="{Binding ChapterEditorTabIndex}">
+                  <TabItem Header="As imported">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                      <TextBox Text="{Binding SelectedChapterRawText}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="300" Watermark="Select a chapter" FontSize="{Binding ChapterEditorFontSize}" FontFamily="{Binding ChapterEditorFontFamily}" />
+                    </ScrollViewer>
+                  </TabItem>
+                  <TabItem Header="Formatted for KDP">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                      <TextBox Text="{Binding SelectedChapterCleanText}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="300" Watermark="Select a chapter" FontSize="{Binding ChapterEditorFontSize}" FontFamily="{Binding ChapterEditorFontFamily}" />
+                    </ScrollViewer>
+                  </TabItem>
+                </TabControl>
+              </Grid>
+            </Border>
+
+            <Border IsVisible="{Binding IsTab2Visible}" VerticalAlignment="Stretch">
+              <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <Border Padding="16" Background="{DynamicResource SystemControlBackgroundChromeWhiteBrush}" CornerRadius="4" BoxShadow="0 1 4 0 #20000000">
+              <StackPanel Spacing="12">
+                <TextBlock Text="Volume editor" FontWeight="Bold" />
+                <TextBlock Text="No volumes yet. Import your files (Project tab), then click Create volumes on the left." Foreground="Gray" TextWrapping="Wrap" IsVisible="{Binding IsNoVolumes}" />
+                <StackPanel IsVisible="{Binding IsVolumesNotEmpty}">
+                  <TextBlock Text="Volume name:" />
+                  <TextBox Text="{Binding SelectedVolumeName, Mode=TwoWay}" Watermark="Volume name" Height="36" />
+                  <TextBlock Text="{Binding SelectedVolumeChapterCount}" Foreground="Gray" />
+                  <TextBlock Text="{Binding SelectedVolumeWordCount}" Foreground="Gray" />
+                  <TextBlock Text="Chapters in this volume (select one to move):" FontWeight="SemiBold" Margin="0,8,0,0" />
+                  <ListBox ItemsSource="{Binding ChaptersInSelectedVolume}" SelectedItem="{Binding SelectedChapterInVolume}" MinHeight="120" MaxHeight="200">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate>
+                        <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Content="Move to previous volume" Command="{Binding MoveChapterToPreviousVolumeCommand}" />
+                    <Button Content="Move to next volume" Command="{Binding MoveChapterToNextVolumeCommand}" />
+                  </StackPanel>
+                  <TextBlock Text="Select a volume on the left, then select a chapter above and use the buttons to move it." Foreground="Gray" Margin="0,4,0,0" TextWrapping="Wrap" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+              </ScrollViewer>
+            </Border>
+
+            <Border IsVisible="{Binding IsTab3Visible}" VerticalAlignment="Stretch">
+              <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <Border Padding="16" Background="{DynamicResource SystemControlBackgroundChromeWhiteBrush}" CornerRadius="4" BoxShadow="0 1 4 0 #20000000">
+              <StackPanel Spacing="12">
+                <TextBlock Text="How your export will look" FontWeight="Bold" />
+                <TextBlock Text="PDF:" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding PrintFontName}" />
+                <TextBlock Text="{Binding PrintFontSizePtText, StringFormat='{}{0} pt'}" />
+                <TextBlock Text="EPUB:" FontWeight="SemiBold" Margin="0,8,0,0" />
+                <TextBlock Text="{Binding KindleFirstLineIndent, StringFormat='First-line indent: {0} in'}" />
+                <TextBlock Text="Values come from Settings (default book format). Shown here for preview." Foreground="Gray" FontSize="11" Margin="0,8,0,0" />
+              </StackPanel>
+            </Border>
+              </ScrollViewer>
+            </Border>
+
+            <Border IsVisible="{Binding IsTab4Visible}" VerticalAlignment="Stretch">
+              <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <Border Padding="16" Background="{DynamicResource SystemControlBackgroundChromeWhiteBrush}" CornerRadius="4" BoxShadow="0 1 4 0 #20000000">
+              <StackPanel Spacing="12">
+                <TextBlock Text="Cover preview" FontWeight="Bold" />
+                <TextBlock Text="{Binding CurrentCoverSummary}" TextWrapping="Wrap" />
+                <Border IsVisible="{Binding CurrentCoverPreviewImage, Converter={x:Static conv:ObjectConverters.IsNotNull}}"
+                        Width="{Binding CoverPreviewFrameWidth}"
+                        Height="{Binding CoverPreviewFrameHeight}"
+                        Padding="2"
+                        CornerRadius="4"
+                        BorderBrush="#5A8DEE"
+                        BorderThickness="2"
+                        Background="#145A8DEE">
+                  <Border ClipToBounds="True"
+                          Cursor="SizeAll"
+                          PointerPressed="CoverImagePointerPressed"
+                          PointerMoved="CoverImagePointerMoved"
+                          PointerReleased="CoverImagePointerReleased"
+                          PointerCaptureLost="CoverImagePointerCaptureLost"
+                          PointerWheelChanged="CoverImagePointerWheelChanged">
+                    <Image Source="{Binding CurrentCoverPreviewImage}" Width="{Binding CoverPreviewImageRenderWidth}" Height="{Binding CoverPreviewImageRenderHeight}" HorizontalAlignment="Left" VerticalAlignment="Top">
+                      <Image.RenderTransform>
+                        <TranslateTransform X="{Binding CoverPreviewTranslateX}" Y="{Binding CoverPreviewTranslateY}" />
+                      </Image.RenderTransform>
+                    </Image>
+                  </Border>
+                </Border>
+                <Grid IsVisible="{Binding CurrentCoverPreviewImage, Converter={x:Static conv:ObjectConverters.IsNotNull}}" ColumnDefinitions="Auto,*">
+                  <Button Grid.Column="0" Content="Delete this cover draft" Command="{Binding RemoveCoverCommand}" HorizontalAlignment="Left" />
+                  <Button Grid.Column="1" Content="Generate lettering (AI)" Command="{Binding GenerateCoverLetteringCommand}" HorizontalAlignment="Right" />
+                </Grid>
+                <Border IsVisible="{Binding CurrentCoverPreviewImage, Converter={x:Static conv:ObjectConverters.IsNotNull}}" Padding="10" BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}" BorderThickness="1" CornerRadius="4">
+                  <StackPanel Spacing="6">
+                    <TextBlock Text="Drag on the cover preview to reposition the frame." FontSize="12" Foreground="Gray" TextWrapping="Wrap" />
+                    <TextBlock Text="Zoom" FontSize="12" Foreground="Gray" />
+                    <Slider Minimum="1" Maximum="3" Value="{Binding CoverFrameZoom}" />
+                    <Button Content="Apply framing as new draft" Command="{Binding ApplyCoverFramingCommand}" HorizontalAlignment="Left" />
+                  </StackPanel>
+                </Border>
+                <TextBlock Text="Interior art – which volume and which section" FontWeight="SemiBold" Margin="0,12,0,0" />
+                <TextBlock Text="For each image: pick the volume, then where in that volume (start of volume or before a specific chapter)." Foreground="Gray" TextWrapping="Wrap" FontSize="12" />
+                <ItemsControl ItemsSource="{Binding InteriorImageItems}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Border Padding="8" Margin="0,0,0,6" BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}" BorderThickness="1" CornerRadius="4">
+                        <StackPanel Spacing="6">
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="{Binding FileName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" MaxWidth="180" />
+                            <TextBlock Text="{Binding StatusText}" Foreground="Gray" VerticalAlignment="Center" />
+                          </StackPanel>
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="Volume:" VerticalAlignment="Center" />
+                            <ComboBox ItemsSource="{Binding VolumeList}" SelectedItem="{Binding ImageVolume}" Width="140" HorizontalAlignment="Left">
+                              <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                  <TextBlock Text="{Binding Name}" />
+                                </DataTemplate>
+                              </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <TextBlock Text="Section in volume:" VerticalAlignment="Center" Margin="12,0,0,0" />
+                            <ComboBox ItemsSource="{Binding SectionOptions}" SelectedItem="{Binding SelectedSection}" Width="200" HorizontalAlignment="Left">
+                              <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                  <TextBlock Text="{Binding Label}" />
+                                </DataTemplate>
+                              </ComboBox.ItemTemplate>
+                            </ComboBox>
+                          </StackPanel>
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="No interior art yet. Use Generate interior art (AI) on the left." Foreground="Gray" />
+              </StackPanel>
+            </Border>
+              </ScrollViewer>
+            </Border>
+
+            <Border IsVisible="{Binding IsTab5Visible}" VerticalAlignment="Stretch">
+              <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <Border Padding="16" Background="{DynamicResource SystemControlBackgroundChromeWhiteBrush}" CornerRadius="4" BoxShadow="0 1 4 0 #20000000">
+              <StackPanel Spacing="12">
+                <TextBlock Text="Export" FontWeight="Bold" />
+                <TextBlock Text="Job progress is shown in the bottom panel so it stays visible from any tab." Foreground="Gray" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+              </ScrollViewer>
+            </Border>
+            <Border IsVisible="{Binding IsTab6Visible}" VerticalAlignment="Stretch">
+              <Border Padding="16" Background="{DynamicResource SystemControlBackgroundChromeWhiteBrush}" CornerRadius="4" BoxShadow="0 1 4 0 #20000000">
+                <Grid RowDefinitions="Auto,*">
+                  <StackPanel Grid.Row="0" Spacing="8" Margin="0,0,0,8">
+                    <TextBlock Text="Issue details and fix workspace" FontWeight="Bold" />
+                    <TextBlock Text="{Binding SelectedIssueMessage}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding SelectedIssueSeverity, StringFormat='Severity: {0}'}" Foreground="Gray" />
+                    <TextBlock Text="{Binding SelectedIssueWhere, StringFormat='Where: {0}'}" TextWrapping="Wrap" IsVisible="{Binding HasSelectedIssue}" />
+                    <TextBlock Text="{Binding SelectedIssueFix, StringFormat='Fix: {0}'}" TextWrapping="Wrap" IsVisible="{Binding HasSelectedIssue}" />
+                    <TextBlock Text="{Binding SelectedIssueChapterTitle, StringFormat='Chapter: {0}'}" FontWeight="SemiBold" Margin="0,8,0,0" IsVisible="{Binding HasSelectedIssue}" />
+                    <TextBlock Text="{Binding SelectedIssueTargetHint}" Foreground="Gray" FontSize="12" IsVisible="{Binding HasSelectedIssue}" />
+                    <TextBlock Text="Edit here. This editor will not auto-jump while you type or click." Foreground="Gray" FontSize="12" IsVisible="{Binding HasSelectedIssue}" />
+                  </StackPanel>
+                  <TextBox Grid.Row="1"
+                           Text="{Binding SelectedIssueChapterText}"
+                           AcceptsReturn="True"
+                           TextWrapping="Wrap"
+                           ScrollViewer.VerticalScrollBarVisibility="Auto"
+                           ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                           SelectionStart="{Binding IssueEditorCaretIndex, Mode=TwoWay}"
+                           IsVisible="{Binding HasSelectedIssue}">
+                    <TextBox.ContextMenu>
+                      <ContextMenu>
+                        <MenuItem Header="Insert Scene Separator" Command="{Binding InsertSceneSeparatorCommand}" />
+                      </ContextMenu>
+                    </TextBox.ContextMenu>
+                  </TextBox>
+                </Grid>
+              </Border>
+            </Border>
+            </Grid>
+          </Grid>
+      </Grid>
+    </Grid>
+
+    <Border Grid.Row="3" Background="{DynamicResource SystemControlBackgroundChromeWhiteBrush}" Padding="8" IsVisible="{Binding ShowJobs}">
+      <Grid ColumnDefinitions="*,Auto" MaxHeight="140">
+        <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <ItemsControl ItemsSource="{Binding Jobs}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border Padding="6" Margin="0,0,0,4" BorderBrush="Gray" BorderThickness="1" CornerRadius="2">
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Status}" Foreground="Gray" />
+                    <TextBlock Text="{Binding ErrorMessage}" Foreground="Red" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+        <Button Grid.Column="1" Margin="8,0,0,0" Content="Clear completed" Command="{Binding ClearCompletedJobsCommand}" VerticalAlignment="Top" />
+      </Grid>
+    </Border>
+
+    <Border Grid.Row="4" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}" Padding="12,6">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="16">
+          <TextBlock Text="{Binding ChaptersCount, StringFormat='Chapters: {0}'}" />
+          <TextBlock Text="{Binding TotalWords, StringFormat='Total words: {0}'}" />
+          <TextBlock Text="{Binding VolumesCount, StringFormat='Volumes: {0}'}" />
+          <Button Content="{Binding StatusBarWarningsText}" Command="{Binding SetStepCommand}" CommandParameter="6" />
+        </StackPanel>
+        <TextBlock Grid.Column="1" Text="{Binding VersionBuildStampText}" Foreground="Gray" VerticalAlignment="Center" />
+      </Grid>
+    </Border>
+  </Grid>
+</Window>
+
+

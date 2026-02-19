@@ -1,0 +1,19 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="KDPVolumeFormatter.Views.ImportSettingsDialog"
+        Title="Import settings"
+        Width="420" Height="200"
+        WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="20" Spacing="12">
+    <TextBlock Text="Import settings" FontWeight="SemiBold" />
+    <TextBlock Text="File types: TXT and RTF are supported." Foreground="Gray" />
+    <TextBlock Text="Encoding:" />
+    <ComboBox x:Name="EncodingCombo" HorizontalAlignment="Stretch" Width="280">
+      <ComboBoxItem Content="Auto-detect" />
+      <ComboBoxItem Content="UTF-8" />
+      <ComboBoxItem Content="UTF-8 (BOM)" />
+      <ComboBoxItem Content="Windows-1252" />
+    </ComboBox>
+    <Button Content="OK" HorizontalAlignment="Right" Click="OkClicked" />
+  </StackPanel>
+</Window>

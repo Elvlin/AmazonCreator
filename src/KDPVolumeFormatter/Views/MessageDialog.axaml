@@ -1,0 +1,23 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="KDPVolumeFormatter.Views.MessageDialog"
+        Title="Message"
+        Width="840" Height="560" MinWidth="640" MinHeight="360"
+        CanResize="True"
+        WindowStartupLocation="CenterOwner">
+  <Grid Margin="16" RowDefinitions="Auto,*,Auto" ColumnDefinitions="*">
+    <TextBlock Grid.Row="0" Text="Error details" FontWeight="SemiBold" Margin="0,0,0,8" />
+    <TextBox Grid.Row="1"
+             x:Name="MessageTextBox"
+             IsReadOnly="True"
+             AcceptsReturn="True"
+             TextWrapping="NoWrap"
+             ScrollViewer.HorizontalScrollBarVisibility="Auto"
+             ScrollViewer.VerticalScrollBarVisibility="Auto" />
+    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,10,0,0">
+      <Button Content="Copy details" Click="CopyClicked" />
+      <Button Content="Open log folder" Click="OpenLogFolderClicked" />
+      <Button Content="OK" Click="OkClicked" />
+    </StackPanel>
+  </Grid>
+</Window>

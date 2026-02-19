@@ -1,0 +1,19 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="KDPVolumeFormatter.Views.SupportDialog"
+        Title="Support / Contact"
+        Width="420" Height="260"
+        WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="24" Spacing="12">
+    <TextBlock Text="Support / Contact" FontWeight="SemiBold" FontSize="14" />
+    <TextBlock Text="Support email (click to open mail):" Foreground="Gray" />
+    <Button x:Name="EmailButton" Content="" HorizontalAlignment="Left" Click="EmailClicked" />
+    <TextBlock Text="Feedback / link:" Foreground="Gray" />
+    <Button x:Name="UrlButton" Content="Open support link" HorizontalAlignment="Left" Click="UrlClicked" IsVisible="False" />
+    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,12,0,0">
+      <Button Content="Copy diagnostics" Click="CopyDiagnosticsClicked" />
+      <Button Content="Open logs folder" Click="OpenLogsFolderClicked" />
+      <Button Content="Close" Click="CloseClicked" />
+    </StackPanel>
+  </StackPanel>
+</Window>

@@ -1,0 +1,37 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="KDPVolumeFormatter.Views.TemplatesDialog"
+        Title="Prompt templates"
+        Width="620" Height="480"
+        WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="20" Spacing="12">
+    <TextBlock Text="Prompt templates" FontWeight="SemiBold" />
+    <TextBlock Text="Edit AI prompt templates. Reset to default restores the built-in text. Test run shows a preview with sample variables." Foreground="Gray" TextWrapping="Wrap" />
+    <ScrollViewer MaxHeight="320" VerticalScrollBarVisibility="Auto">
+      <StackPanel Spacing="16">
+      <ItemsControl x:Name="TemplatesList">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Padding="12" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}" CornerRadius="4">
+              <StackPanel Spacing="8">
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding Description}" Foreground="Gray" TextWrapping="Wrap" FontSize="12" />
+                <TextBox Text="{Binding TemplateText}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="80" Watermark="Template text..." />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button Content="Reset to default" Click="ResetClicked" />
+                  <Button Content="Test run" Click="TestRunClicked" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+    <TextBlock x:Name="EmptyMessage" Text="No templates defined in app_defaults.json. Add promptTemplates for volume summary, cover art, etc." Foreground="Gray" TextWrapping="Wrap" IsVisible="False" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="Save" Click="SaveClicked" />
+      <Button Content="Cancel" Click="CloseClicked" />
+    </StackPanel>
+  </StackPanel>
+</Window>

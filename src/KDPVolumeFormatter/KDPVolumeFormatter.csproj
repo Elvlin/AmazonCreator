@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net7.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\..\icon.ico</ApplicationIcon>
+    <RootNamespace>KDPVolumeFormatter</RootNamespace>
+    <AssemblyName>KDPVolumeFormatter</AssemblyName>
+    <LangVersion>latest</LangVersion>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Company>Elvlin</Company>
+    <Product>KDP Volume Formatter</Product>
+    <Copyright>© Elvlin 2026</Copyright>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <IncludeNativeLibrariesForSelfExtract>false</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <!-- Output to publish\app\ so anything else in publish\ (e.g. project folder) is not overwritten -->
+    <PublishDir>$(MSBuildThisFileDirectory)..\..\publish\app\</PublishDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.2.0" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.2.0" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.0" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.2.0" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.2" />
+    <PackageReference Include="QuestPDF" Version="2024.10.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\icon.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\KDPVolumeFormatter.Core\KDPVolumeFormatter.Core.csproj" />
+  </ItemGroup>
+
+  <!-- HARDCODED: Backup entire publish folder before ANY publish. Runs automatically; cannot be skipped by agent or user. -->
+  <PropertyGroup>
+    <_PublishRootDirForBackup>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\publish\'))</_PublishRootDirForBackup>
+  </PropertyGroup>
+  <Target Name="BackupPublishFolderBeforePublish" BeforeTargets="CopyFilesToPublishDirectory" Condition="Exists('$(_PublishRootDirForBackup)')">
+    <PropertyGroup>
+      <_BackupTimestamp>$([System.DateTime]::Now.ToString('yyyyMMdd_HHmmss'))</_BackupTimestamp>
+      <_PublishBackupDir>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\publish_backup_$(_BackupTimestamp)\'))</_PublishBackupDir>
+    </PropertyGroup>
+    <Message Importance="High" Text="[Backup] Backing up publish folder to publish_backup_$(_BackupTimestamp)..." />
+    <MakeDir Directories="$(_PublishBackupDir)" />
+    <Exec Command="robocopy &quot;$(_PublishRootDirForBackup.TrimEnd('\'))&quot; &quot;$(_PublishBackupDir.TrimEnd('\'))&quot; /E /COPY:DAT /R:1 /W:1 /NFL /NDL /NJH /NJS" IgnoreExitCode="true" />
+    <Message Importance="High" Text="[Backup] Done. Backup at publish_backup_$(_BackupTimestamp)" />
+  </Target>
+
+</Project>

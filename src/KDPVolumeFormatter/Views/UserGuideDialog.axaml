@@ -1,0 +1,106 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="KDPVolumeFormatter.Views.UserGuideDialog"
+        Title="Documentation / Tutorial"
+        Width="860" Height="620"
+        MinWidth="760" MinHeight="520"
+        WindowStartupLocation="CenterOwner">
+  <Grid RowDefinitions="Auto,*,Auto">
+    <TextBlock Grid.Row="0"
+               Margin="20,16,20,8"
+               Text="KDP Volume Formatter - User Guide"
+               FontWeight="SemiBold"
+               FontSize="18" />
+
+    <TabControl Grid.Row="1" Margin="20,0,20,12">
+      <TabItem Header="Quick Start">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="12" Spacing="8">
+            <TextBlock Text="Use this order to finish a book quickly:" FontWeight="SemiBold" />
+            <TextBlock Text="1. Project tab: create/open project and set title/author." TextWrapping="Wrap" />
+            <TextBlock Text="2. Chapters tab: import TXT/RTF/DOCX chapters." TextWrapping="Wrap" />
+            <TextBlock Text="3. Chapters tab: click Reformat for KDP, then review warnings in Issues." TextWrapping="Wrap" />
+            <TextBlock Text="4. Volumes tab: create volumes and adjust volume names/chapter assignment." TextWrapping="Wrap" />
+            <TextBlock Text="5. Cover tab: upload or generate cover draft per volume." TextWrapping="Wrap" />
+            <TextBlock Text="6. Export tab: choose output folder, run Preflight, then export EPUB/PDF/cover files." TextWrapping="Wrap" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Header="Artwork + Images">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="12" Spacing="8">
+            <TextBlock Text="Where generated images are saved" FontWeight="SemiBold" />
+            <TextBlock Text="1. If project file exists: &lt;project-folder&gt;\Generated\" TextWrapping="Wrap" />
+            <TextBlock Text="2. If project is not saved yet: &lt;app-folder&gt;\Generated\" TextWrapping="Wrap" />
+            <TextBlock Text="Cover draft behavior" FontWeight="SemiBold" Margin="0,8,0,0" />
+            <TextBlock Text="- One volume can have multiple cover drafts." TextWrapping="Wrap" />
+            <TextBlock Text="- Delete this cover draft removes the latest draft for current volume + target type." TextWrapping="Wrap" />
+            <TextBlock Text="- Generate lettering (AI) creates a new draft with the novel title styled to the cover theme." TextWrapping="Wrap" />
+            <TextBlock Text="- Interior art can be attached to a specific chapter and exported at chapter start." TextWrapping="Wrap" />
+            <TextBlock Text="Manual cover framing" FontWeight="SemiBold" Margin="0,8,0,0" />
+            <TextBlock Text="- Drag the cover preview to reposition artwork inside final cover bounds." TextWrapping="Wrap" />
+            <TextBlock Text="- Use the Zoom slider to enlarge/reduce artwork before applying." TextWrapping="Wrap" />
+            <TextBlock Text="- Apply framing as new draft saves a non-destructive new draft file." TextWrapping="Wrap" />
+            <TextBlock Text="Cover generation notes" FontWeight="SemiBold" Margin="0,8,0,0" />
+            <TextBlock Text="- App requests portrait image generation first for cover (instead of square-only)." TextWrapping="Wrap" />
+            <TextBlock Text="- Previous volume cover is used as style/character continuity reference when available." TextWrapping="Wrap" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Header="Selling Build">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="12" Spacing="8">
+            <TextBlock Text="What to include in a sell/upload ZIP" FontWeight="SemiBold" />
+            <TextBlock Text="- Include: EXE + required DLLs + font assets folder (LatoFont)." TextWrapping="Wrap" />
+            <TextBlock Text="- Exclude: Projects folder, sample manuscripts, generated art from your own work, and debug PDB files." TextWrapping="Wrap" />
+            <TextBlock Text="- API keys are user-local settings and should not be bundled." TextWrapping="Wrap" />
+            <TextBlock Text="Recommended delivery structure" FontWeight="SemiBold" Margin="0,8,0,0" />
+            <TextBlock Text="KDPVolumeFormatter_win64\" TextWrapping="Wrap" />
+            <TextBlock Text="  KDPVolumeFormatter.exe" TextWrapping="Wrap" />
+            <TextBlock Text="  av_libglesv2.dll / libSkiaSharp.dll / libHarfBuzzSharp.dll / QuestPdfSkia.dll" TextWrapping="Wrap" />
+            <TextBlock Text="  LatoFont\" TextWrapping="Wrap" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Header="Issues + Fixing">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="12" Spacing="8">
+            <TextBlock Text="How to use Issues tab efficiently" FontWeight="SemiBold" />
+            <TextBlock Text="1. Click an issue card to inspect location + context on the right." TextWrapping="Wrap" />
+            <TextBlock Text="2. Edit directly in the right editor, then run Preflight again." TextWrapping="Wrap" />
+            <TextBlock Text="3. Use Ignore when a warning is intentional for your manuscript style." TextWrapping="Wrap" />
+            <TextBlock Text="What to prioritize first" FontWeight="SemiBold" Margin="0,8,0,0" />
+            <TextBlock Text="- Quote/dialogue boundary warnings" TextWrapping="Wrap" />
+            <TextBlock Text="- Very long paragraph warnings" TextWrapping="Wrap" />
+            <TextBlock Text="- Leftover stat/UI blocks only if unintended" TextWrapping="Wrap" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Header="Troubleshooting">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="12" Spacing="8">
+            <TextBlock Text="AI generation failed" FontWeight="SemiBold" />
+            <TextBlock Text="- Check Settings -> API provider and key." TextWrapping="Wrap" />
+            <TextBlock Text="- Confirm image model is selected for cover/interior art." TextWrapping="Wrap" />
+            <TextBlock Text="- Review Jobs panel status at bottom for the exact failed stage." TextWrapping="Wrap" />
+            <TextBlock Text="Export failed or missing files" FontWeight="SemiBold" Margin="0,8,0,0" />
+            <TextBlock Text="- Ensure output folder is writable." TextWrapping="Wrap" />
+            <TextBlock Text="- Ensure chapters and volumes exist before export." TextWrapping="Wrap" />
+            <TextBlock Text="- Check logs from About/Support dialogs if needed." TextWrapping="Wrap" />
+            <TextBlock Text="Edits/reformat appear missing after reopen" FontWeight="SemiBold" Margin="0,8,0,0" />
+            <TextBlock Text="- Save the project file after major edits/export prep." TextWrapping="Wrap" />
+            <TextBlock Text="- Confirm you reopened the same project path." TextWrapping="Wrap" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+    </TabControl>
+
+    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="20,0,20,16" Spacing="8">
+      <Button Content="Close" Click="CloseClicked" />
+    </StackPanel>
+  </Grid>
+</Window>

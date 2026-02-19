@@ -1,0 +1,15 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="KDPVolumeFormatter.Views.RecentProjectsDialog"
+        Title="Recent Projects"
+        Width="500" Height="350"
+        WindowStartupLocation="CenterOwner">
+  <Grid RowDefinitions="Auto,*,Auto" Margin="12">
+    <TextBlock Grid.Row="0" Text="Select a project to open:" Margin="0,0,0,8" />
+    <ListBox x:Name="PathList" Grid.Row="1" Margin="0,0,0,12" />
+    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,8,0,0">
+      <Button Content="Open" Click="OpenClicked" />
+      <Button Content="Cancel" Click="CancelClicked" />
+    </StackPanel>
+  </Grid>
+</Window>

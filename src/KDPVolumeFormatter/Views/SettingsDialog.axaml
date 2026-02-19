@@ -1,0 +1,107 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="KDPVolumeFormatter.Views.SettingsDialog"
+        Title="Settings"
+        Width="520" Height="520"
+        WindowStartupLocation="CenterOwner">
+  <Grid RowDefinitions="*,Auto">
+  <TabControl x:Name="MainTabs" Grid.Row="0" Margin="12">
+    <TabItem Header="API">
+      <ScrollViewer>
+        <StackPanel Margin="20" Spacing="14">
+          <TextBlock Text="AI provider" FontWeight="SemiBold" />
+          <ComboBox x:Name="ProviderCombo" HorizontalAlignment="Stretch" Width="280" SelectionChanged="ProviderCombo_SelectionChanged">
+            <ComboBoxItem Content="OpenAI (ChatGPT)" />
+            <ComboBoxItem Content="Gemini" />
+            <ComboBoxItem Content="Local (Ollama / LM Studio)" />
+          </ComboBox>
+          <StackPanel x:Name="OpenAIPanel" Spacing="6" IsVisible="True">
+            <TextBlock Text="OpenAI API key:" FontWeight="SemiBold" />
+            <TextBox x:Name="OpenAIApiKeyBox" PasswordChar="*" Watermark="sk-..." />
+          </StackPanel>
+          <StackPanel x:Name="GeminiPanel" Spacing="6" IsVisible="False">
+            <TextBlock Text="Gemini API key:" FontWeight="SemiBold" />
+            <TextBox x:Name="GeminiApiKeyBox" PasswordChar="*" Watermark="API key" />
+          </StackPanel>
+          <StackPanel x:Name="LocalPanel" Spacing="6" IsVisible="False">
+            <TextBlock Text="Local model base URL (e.g. http://localhost:11434):" FontWeight="SemiBold" />
+            <TextBox x:Name="LocalBaseUrlBox" Watermark="http://localhost:11434" />
+            <TextBlock Text="Model name (optional):" FontWeight="SemiBold" />
+            <TextBox x:Name="LocalModelNameBox" Watermark="e.g. llama2" />
+          </StackPanel>
+          <TextBlock Text="Text model (for summary/prompt generation):" FontWeight="SemiBold" Margin="0,8,0,0" />
+          <ComboBox x:Name="ModelTextCombo" HorizontalAlignment="Stretch" Width="280">
+            <ComboBox.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding DisplayName}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <TextBlock Text="Reformat for KDP mode:" FontWeight="SemiBold" Margin="0,8,0,0" />
+          <ComboBox x:Name="ReformatModeCombo" HorizontalAlignment="Stretch" Width="280">
+            <ComboBoxItem Content="Rule-based (current)" />
+            <ComboBoxItem Content="LLM (whitespace-only reformat)" />
+          </ComboBox>
+          <TextBlock Text="Reformat text model (optional override):" FontWeight="SemiBold" Margin="0,8,0,0" />
+          <ComboBox x:Name="ModelTextReformatCombo" HorizontalAlignment="Stretch" Width="280">
+            <ComboBox.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding DisplayName}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <TextBlock Text="Image model (for cover and interior art generation):" FontWeight="SemiBold" Margin="0,8,0,0" />
+          <ComboBox x:Name="ModelImageCombo" HorizontalAlignment="Stretch" Width="280">
+            <ComboBox.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding DisplayName}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <TextBlock Text="OpenAI/Gemini: choose text, reformat, and image models. Local: reformat uses Local model name." Foreground="Gray" TextWrapping="Wrap" FontSize="12" />
+        </StackPanel>
+      </ScrollViewer>
+    </TabItem>
+    <TabItem Header="Format settings">
+      <ScrollViewer>
+        <StackPanel Margin="20" Spacing="14">
+          <TextBlock Text="Default book format (for new projects and Reformat for KDP)" FontWeight="Bold" />
+          <TextBlock Text="You can change these here. They apply to new projects and to Reformat for KDP." Foreground="Gray" TextWrapping="Wrap" />
+          <TextBlock Text="Print (PDF):" FontWeight="SemiBold" Margin="0,8,0,0" />
+          <TextBox x:Name="PrintFontNameBox" Watermark="Times New Roman" Width="220" />
+          <TextBox x:Name="PrintFontSizePtBox" Watermark="12" Width="80" />
+          <TextBlock Text="Ebook (EPUB) first-line indent (inches):" FontWeight="SemiBold" Margin="0,6,0,0" />
+          <TextBox x:Name="KindleIndentBox" Watermark="0.2" Width="80" />
+          <TextBlock Text="Scene break style:" FontWeight="SemiBold" Margin="0,6,0,0" />
+          <ComboBox x:Name="SceneBreakStyleCombo" Width="260">
+            <ComboBoxItem Content="* * * (asterisms centered)" />
+            <ComboBoxItem Content="◆ (diamond ornament)" />
+          </ComboBox>
+        </StackPanel>
+      </ScrollViewer>
+    </TabItem>
+    <TabItem Header="Shortcuts">
+      <ScrollViewer>
+        <StackPanel Margin="20" Spacing="14">
+          <TextBlock Text="Shortcuts (key bindings)" FontWeight="Bold" />
+          <TextBlock Text="Edit shortcut for each action. Restart app to apply changes." Foreground="Gray" TextWrapping="Wrap" />
+          <ItemsControl x:Name="KeybindingList" Margin="0,8,0,0">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Grid ColumnDefinitions="180,*" Margin="0,0,0,6">
+                  <TextBlock Grid.Column="0" Text="{Binding ActionDisplayName}" VerticalAlignment="Center" />
+                  <TextBox Grid.Column="1" Text="{Binding Shortcut}" Watermark="e.g. Ctrl+S" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
+    </TabItem>
+  </TabControl>
+  <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="12,0,12,12">
+    <Button Content="OK" Click="OkClicked" />
+    <Button Content="Cancel" Click="CancelClicked" />
+  </StackPanel>
+  </Grid>
+</Window>

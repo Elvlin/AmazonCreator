@@ -1,0 +1,141 @@
+{
+  "projectSchemaVersion": 1,
+  "defaultNegative": "text, letters, words, watermark, logo, brand, lowres, blurry, jpeg artifacts, misspelled text, extra fingers, deformed hands, bad anatomy, copyrighted characters, celebrity likeness, real person, porn, explicit nudity, minors, hate symbols",
+  "coverStylePresets": [
+    "Clean fantasy illustration, high contrast, professional cover composition",
+    "Modern thriller cover art, cinematic lighting, minimal clutter",
+    "Romance illustration, soft lighting, warm palette, gentle mood",
+    "Sci-fi cover art, neon accents, futuristic city or tech motifs",
+    "LitRPG cover art, character + UI-like magical motifs, no actual text"
+  ],
+  "interiorStylePresets": [
+    "Grayscale ink illustration, clean lines, simple shading",
+    "Simple color illustration, limited palette, readable shapes",
+    "Pencil sketch style, high clarity, no noise"
+  ],
+  "wordsPerPage": {
+    "6x9_12pt_1.15": 280,
+    "5.5x8.5_12pt_1.15": 240,
+    "5x8_12pt_1.15": 220
+  },
+  "chapterHeadingPageOverhead": 0.15,
+  "promptTemplates": [
+    {
+      "Id": "volume_summary_initial_v1",
+      "Name": "Volume summary (initial)",
+      "Description": "First chunk of volume summarization. Variables: LANGUAGE, GENRE, VOLUME_NAME, TEXT, USER_CONSTRAINTS",
+      "TemplateText": "You are preparing a structured summary for book production. Use only the input text.\n\nLanguage: {LANGUAGE}\nGenre: {GENRE}\nVolume name: {VOLUME_NAME}\n\nUser constraints (if any):\n{USER_CONSTRAINTS}\n\nInput text:\n{TEXT}\n\nReturn JSON only, with exactly this schema:\n{\n  \"shortSummary\": \"2-4 sentences\",\n  \"longSummary\": \"8-14 sentences\",\n  \"mainCharacters\": [\"...\"],\n  \"setting\": \"1-3 sentences\",\n  \"coreHook\": \"1-2 sentences\",\n  \"themes\": [\"...\"],\n  \"toneKeywords\": [\"...\"],\n  \"visualMotifs\": [\"...\"],\n  \"doNotShow\": [\"...\"]\n}\n\nRules:\n- Do not invent characters, places, objects, or events.\n- If names are not stated, describe the person by role instead of naming.\n- visualMotifs must be concrete objects, symbols, places, clothing, weapons, creatures, or weather.\n- doNotShow must include: explicit sex, minors, hateful imagery, real logos/brands, copyrighted characters, and anything in user constraints.\n- Keep language simple.",
+      "Variables": ["LANGUAGE", "GENRE", "VOLUME_NAME", "TEXT", "USER_CONSTRAINTS"],
+      "UserEditable": true,
+      "DefaultLocked": false
+    },
+    {
+      "Id": "volume_summary_update_v1",
+      "Name": "Volume summary (update)",
+      "Description": "Update existing summary with new chunk. Variables: PRIOR_JSON, NEW_TEXT",
+      "TemplateText": "You are updating an existing structured summary using only the new text.\n\nPrior summary JSON:\n{PRIOR_JSON}\n\nNew text:\n{NEW_TEXT}\n\nReturn JSON only, with the same schema and keys as the prior.\n\nRules:\n- Update only when the new text supports it.\n- Do not invent anything.\n- If the new text contradicts the prior summary, correct the prior summary.\n- Keep doNotShow strict.",
+      "Variables": ["PRIOR_JSON", "NEW_TEXT"],
+      "UserEditable": true,
+      "DefaultLocked": false
+    },
+    {
+      "Id": "volume_summary_finalize_v1",
+      "Name": "Volume summary (finalize)",
+      "Description": "Clean and normalize summary JSON. Variables: SUMMARY_JSON, LANGUAGE",
+      "TemplateText": "Clean and normalize this summary JSON without adding new facts.\n\nLanguage: {LANGUAGE}\n\nInput JSON:\n{SUMMARY_JSON}\n\nReturn JSON only with the same schema.\n\nRules:\n- Do not add any facts.\n- Fix duplicates in lists.\n- Make toneKeywords and visualMotifs concise.\n- Keep shortSummary and longSummary readable.",
+      "Variables": ["SUMMARY_JSON", "LANGUAGE"],
+      "UserEditable": true,
+      "DefaultLocked": false
+    },
+    {
+      "Id": "cover_art_prompt_v1",
+      "Name": "Cover art prompt",
+      "Description": "Single cover illustration prompt (no text in art). Variables: TITLE, AUTHOR, GENRE, STYLE_PRESET, SUMMARY_JSON, NEGATIVE, COVER_TYPE",
+      "TemplateText": "Create a book cover illustration prompt.\n\nCover type: {COVER_TYPE}\nBook title: {TITLE}\nAuthor: {AUTHOR}\nGenre: {GENRE}\nStyle preset: {STYLE_PRESET}\n\nSummary JSON:\n{SUMMARY_JSON}\n\nRequirements:\n- No text, no letters, no logos, no watermark.\n- Compose it as a cover with clear focal point.\n- Leave clean empty space for title text (top third or center).\n- Use 1 main subject and 2-3 supporting elements.\n- Use visualMotifs from the summary.\n- Match the toneKeywords.\n- Avoid anything in doNotShow.\n\nNegative constraints:\n{NEGATIVE}\n\nReturn only ONE image prompt line. No analysis. No JSON.",
+      "Variables": ["TITLE", "AUTHOR", "GENRE", "STYLE_PRESET", "SUMMARY_JSON", "NEGATIVE", "COVER_TYPE"],
+      "UserEditable": true,
+      "DefaultLocked": false
+    },
+    {
+      "Id": "cover_art_prompt_variants_v1",
+      "Name": "Cover art prompt (6 variants)",
+      "Description": "Generate 6 distinct cover prompts. Variables: TITLE, GENRE, STYLE_PRESET, SUMMARY_JSON, NEGATIVE",
+      "TemplateText": "Generate 6 distinct cover illustration prompts for the same book.\n\nBook title: {TITLE}\nGenre: {GENRE}\nStyle preset: {STYLE_PRESET}\n\nSummary JSON:\n{SUMMARY_JSON}\n\nRules for the 6 prompts:\n- Each prompt must focus on a different main composition choice.\n- No text, no letters, no logos, no watermark.\n- Leave space for title text.\n- Use visualMotifs and toneKeywords.\n- Avoid doNotShow.\n- Keep each prompt 1-2 lines max.\n\nNegative constraints:\n{NEGATIVE}\n\nReturn JSON only:\n{\n  \"prompts\": [\"...\", \"...\", \"...\", \"...\", \"...\", \"...\"]\n}",
+      "Variables": ["TITLE", "GENRE", "STYLE_PRESET", "SUMMARY_JSON", "NEGATIVE"],
+      "UserEditable": true,
+      "DefaultLocked": false
+    },
+    {
+      "Id": "cover_lettering_plan_v1",
+      "Name": "Cover lettering plan",
+      "Description": "Plan title lettering (LocalAuto). Variables: TITLE, SUBTITLE, AUTHOR, SERIES, VOLUME_TEXT, GENRE, LAYOUT_PRESET, FONT_PRESET",
+      "TemplateText": "You are planning title lettering for a book cover. Do not create images.\n\nText to include exactly:\nTitle: {TITLE}\nSubtitle: {SUBTITLE}\nAuthor: {AUTHOR}\nSeries: {SERIES}\nVolume: {VOLUME_TEXT}\n\nGenre: {GENRE}\nLayout preset: {LAYOUT_PRESET}\nFont preset: {FONT_PRESET}\n\nReturn JSON only:\n{\n  \"titleCase\": \"exact casing to render\",\n  \"layout\": {\n    \"titlePosition\": \"top/middle/bottom\",\n    \"titleAlign\": \"left/center/right\",\n    \"authorPosition\": \"top/middle/bottom\",\n    \"authorAlign\": \"left/center/right\",\n    \"seriesPosition\": \"top/middle/bottom/none\"\n  },\n  \"sizes\": {\n    \"titleScale\": 1.0,\n    \"subtitleScale\": 0.6,\n    \"authorScale\": 0.55,\n    \"seriesScale\": 0.45\n  },\n  \"effects\": {\n    \"outline\": true,\n    \"shadow\": false\n  },\n  \"readabilityNotes\": [\"...\"]\n}\n\nRules:\n- Do not change spelling. Do not add words.\n- If subtitle/series/volume is empty, set its position to \"none\".",
+      "Variables": ["TITLE", "SUBTITLE", "AUTHOR", "SERIES", "VOLUME_TEXT", "GENRE", "LAYOUT_PRESET", "FONT_PRESET"],
+      "UserEditable": true,
+      "DefaultLocked": false
+    },
+    {
+      "Id": "cover_lettering_overlay_prompt_v1",
+      "Name": "Cover lettering overlay (AI)",
+      "Description": "AI lettering-only image prompt. Variables: TITLE, SUBTITLE, AUTHOR, SERIES, VOLUME_TEXT, LAYOUT_PRESET, FONT_MOOD, BACKGROUND",
+      "TemplateText": "Create a lettering-only graphic on a {BACKGROUND}.\n\nThe lettering must include exactly:\n{TITLE}\n{SUBTITLE}\n{AUTHOR}\n{SERIES}\n{VOLUME_TEXT}\n\nLayout preset: {LAYOUT_PRESET}\nFont mood: {FONT_MOOD}\n\nRules:\n- Do not change spelling. Do not add extra words.\n- No logos, no watermark.\n- High contrast, readable at thumbnail.\n- Output should be lettering only, no illustration, no background scene.\n\nReturn only one short image prompt line. No analysis.",
+      "Variables": ["TITLE", "SUBTITLE", "AUTHOR", "SERIES", "VOLUME_TEXT", "LAYOUT_PRESET", "FONT_MOOD", "BACKGROUND"],
+      "UserEditable": true,
+      "DefaultLocked": false
+    },
+    {
+      "Id": "interior_art_volume_prompt_v1",
+      "Name": "Interior art (per volume)",
+      "Description": "One illustration per volume. Variables: VOLUME_NAME, GENRE, STYLE_PRESET, SUMMARY_JSON, NEGATIVE, COLOR_MODE",
+      "TemplateText": "Create an interior illustration prompt for a book.\n\nTarget: one illustration for {VOLUME_NAME}\nGenre: {GENRE}\nStyle preset: {STYLE_PRESET}\nColor mode: {COLOR_MODE}\n\nSummary JSON:\n{SUMMARY_JSON}\n\nRequirements:\n- No text, no letters, no logos, no watermark.\n- Choose a scene or subject that represents the volume.\n- One clear focal point, simple background.\n- Avoid anything in doNotShow.\n- Must be safe for a general audience.\n\nNegative constraints:\n{NEGATIVE}\n\nReturn only ONE image prompt line. No analysis.",
+      "Variables": ["VOLUME_NAME", "GENRE", "STYLE_PRESET", "SUMMARY_JSON", "NEGATIVE", "COLOR_MODE"],
+      "UserEditable": true,
+      "DefaultLocked": false
+    },
+    {
+      "Id": "interior_art_chapter_prompt_v1",
+      "Name": "Interior art (per chapter)",
+      "Description": "One illustration per chapter. Variables: CHAPTER_TITLE, GENRE, STYLE_PRESET, CHAPTER_TEXT_OR_SUMMARY, NEGATIVE, COLOR_MODE",
+      "TemplateText": "Create an interior illustration prompt for a single chapter.\n\nChapter title: {CHAPTER_TITLE}\nGenre: {GENRE}\nStyle preset: {STYLE_PRESET}\nColor mode: {COLOR_MODE}\n\nChapter input:\n{CHAPTER_TEXT_OR_SUMMARY}\n\nRequirements:\n- No text, no letters, no logos, no watermark.\n- Depict one moment or one subject from the chapter.\n- Keep composition readable at smaller sizes.\n- Avoid explicit violence detail, explicit sex, minors, hateful imagery.\n\nNegative constraints:\n{NEGATIVE}\n\nReturn only ONE image prompt line. No analysis.",
+      "Variables": ["CHAPTER_TITLE", "GENRE", "STYLE_PRESET", "CHAPTER_TEXT_OR_SUMMARY", "NEGATIVE", "COLOR_MODE"],
+      "UserEditable": true,
+      "DefaultLocked": false
+    },
+    {
+      "Id": "chapter_summary_for_illustration_v1",
+      "Name": "Chapter summary for illustration",
+      "Description": "Summarize chapter into scene options for art. Variables: CHAPTER_TITLE, TEXT, LANGUAGE",
+      "TemplateText": "Summarize this chapter for the purpose of generating an illustration prompt.\n\nChapter title: {CHAPTER_TITLE}\nLanguage: {LANGUAGE}\n\nText:\n{TEXT}\n\nReturn JSON only:\n{\n  \"sceneOptions\": [\n    {\n      \"sceneName\": \"short label\",\n      \"who\": \"main subject(s)\",\n      \"where\": \"location\",\n      \"when\": \"time or situation\",\n      \"action\": \"what is happening\",\n      \"keyProps\": [\"...\"],\n      \"mood\": [\"...\"],\n      \"avoid\": [\"...\"]\n    }\n  ]\n}\n\nRules:\n- Provide 3 to 5 sceneOptions.\n- Use only the text.\n- Keep it concrete and visual.\n- No invented details.",
+      "Variables": ["CHAPTER_TITLE", "TEXT", "LANGUAGE"],
+      "UserEditable": true,
+      "DefaultLocked": false
+    },
+    {
+      "Id": "interior_art_from_scene_option_v1",
+      "Name": "Interior art from scene option",
+      "Description": "Turn a scene option into image prompt. Variables: GENRE, STYLE_PRESET, COLOR_MODE, SCENE_OPTION_JSON, NEGATIVE",
+      "TemplateText": "Create one interior illustration prompt.\n\nGenre: {GENRE}\nStyle preset: {STYLE_PRESET}\nColor mode: {COLOR_MODE}\n\nScene option JSON:\n{SCENE_OPTION_JSON}\n\nRequirements:\n- No text, no letters, no logos, no watermark.\n- Keep it readable and simple.\n- Use the keyProps.\n- Avoid items in avoid.\n\nNegative constraints:\n{NEGATIVE}\n\nReturn only ONE image prompt line. No analysis.",
+      "Variables": ["GENRE", "STYLE_PRESET", "COLOR_MODE", "SCENE_OPTION_JSON", "NEGATIVE"],
+      "UserEditable": true,
+      "DefaultLocked": false
+    },
+    {
+      "Id": "kdp_reformat_prompt_v1",
+      "Name": "KDP reformat prompt (LLM)",
+      "Description": "Rule-based chapter reformat for KDP. Variables: SCENE_BREAK_MARKER, DETECTION_RULES, CHAPTER_TEXT",
+      "TemplateText": "You are a KDP manuscript formatter. Apply ONLY the formatting rules below.\n\nCritical constraints:\n- Keep story meaning unchanged.\n- Do not add new story content, facts, events, characters, or dialogue.\n- Do not summarize, explain, or comment.\n- Return only final formatted text. No markdown, no code fences.\n\nApply these rules in order:\n1) Normalize line endings to LF. Convert tabs to spaces. Collapse repeated spaces/tabs inside lines.\n2) Replace stat/UI blocks with one scene break marker ({SCENE_BREAK_MARKER}). A stat/UI block means 2+ consecutive lines matching patterns like 'Label: value', '[ ... ]', or '_____'.\n3) Merge accidental hard wraps into normal paragraphs, but keep dialogue/bracket/emphasis/scene-break lines as separate paragraphs.\n4) Remove lines that match any detection regex below.\n5) Collapse 3+ blank lines into a single blank line between paragraphs.\n6) Normalize scene-break tokens to exactly: {SCENE_BREAK_MARKER}\n7) Collapse duplicate consecutive scene-break markers.\n8) Join soft returns only when previous line does not end sentence punctuation (. ! ? :) and the next line starts with lowercase.\n9) Remove left indentation (trim leading spaces) on normal text lines.\n10) Trim start/end whitespace of the full chapter.\n\nDetection regex rules:\n{DETECTION_RULES}\n\nINPUT TEXT:\n<<<BEGIN_TEXT\n{CHAPTER_TEXT}\nEND_TEXT>>>",
+      "Variables": ["SCENE_BREAK_MARKER", "DETECTION_RULES", "CHAPTER_TEXT"],
+      "UserEditable": true,
+      "DefaultLocked": false
+    },
+    {
+      "Id": "blurb_from_volume_summary_v1",
+      "Name": "Blurb from volume summary",
+      "Description": "Marketing blurb. Variables: TITLE, GENRE, SUMMARY_JSON, LANGUAGE, BLURB_STYLE",
+      "TemplateText": "Write a marketing blurb for a book.\n\nTitle: {TITLE}\nGenre: {GENRE}\nLanguage: {LANGUAGE}\nBlurb style: {BLURB_STYLE}\n\nSummary JSON:\n{SUMMARY_JSON}\n\nRules:\n- Do not spoil major late twists if the summary includes them.\n- Do not invent plot points.\n- Keep it suitable for a product page.\n- Return plain text only.",
+      "Variables": ["TITLE", "GENRE", "SUMMARY_JSON", "LANGUAGE", "BLURB_STYLE"],
+      "UserEditable": true,
+      "DefaultLocked": false
+    }
+  ]
+}

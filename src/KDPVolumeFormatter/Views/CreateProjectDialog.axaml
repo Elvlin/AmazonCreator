@@ -1,0 +1,24 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="KDPVolumeFormatter.Views.CreateProjectDialog"
+        Title="Create new project"
+        Width="420" Height="360"
+        WindowStartupLocation="CenterOwner">
+  <Grid RowDefinitions="*,Auto">
+    <ScrollViewer Grid.Row="0">
+      <StackPanel Margin="24,24,24,16" Spacing="16">
+        <TextBlock Text="Enter your book details to get started." FontWeight="SemiBold" />
+        <TextBlock Text="Book title:" />
+        <TextBox x:Name="TitleBox" Watermark="Book title" Height="36" />
+        <TextBlock Text="Author:" />
+        <TextBox x:Name="AuthorBox" Watermark="Author display name" Height="36" />
+        <TextBlock Text="After creating a project, import your files (many TXT/RTF or one doc), then use Reformat, Volumes, and Export." Foreground="Gray" TextWrapping="Wrap" FontSize="12" Margin="0,8,0,0" />
+      </StackPanel>
+    </ScrollViewer>
+    <Border Grid.Row="1" Background="{DynamicResource SystemControlBackgroundChromeLowBrush}" Padding="24,16" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="0,1,0,0">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12">
+        <Button Content="OK" Click="OkClicked" MinWidth="80" />
+      </StackPanel>
+    </Border>
+  </Grid>
+</Window>
